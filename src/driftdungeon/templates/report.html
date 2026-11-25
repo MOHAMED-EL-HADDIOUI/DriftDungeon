@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Deterministic data pipeline experiment report for {{ report.scenario }}.">
+  <title>{{ report.classification|capitalize }} · {{ report.scenario }} · DriftDungeon</title>
+  <style>{{ inline_css }}</style>
+</head>
+<body data-classification="{{ report.classification }}">
+  <a class="skip-link" href="#main">Skip to experiment findings</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#finding" aria-label="DriftDungeon report home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-name">Drift<span>Dungeon</span></span>
+      </a>
+      <nav class="topnav" aria-label="Report sections">
+        <a href="#assertions">Assertions</a>
+        <a href="#evidence">Fault evidence</a>
+        <a href="#reproduce">Reproduce</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Switch color theme to light mode" aria-pressed="false" title="Switch color theme">
+          <svg class="icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" stroke-linecap="round"/></svg>
+          <svg class="icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M20 15.4A8.5 8.5 0 0 1 8.6 4 8.5 8.5 0 1 0 20 15.4Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="button button-secondary" href="report.json" download aria-label="Download machine-readable JSON report">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="button-label">JSON</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" id="finding" aria-labelledby="finding-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="status-line">
+            <span class="status-badge {{ 'danger' if report.classification == 'vulnerable' else 'warning' if report.classification == 'error' else '' }}">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                {% if report.classification in ('survived', 'baseline') %}<path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/>
+                {% elif report.classification == 'vulnerable' %}<path d="m7 7 10 10M17 7 7 17" stroke-linecap="round"/>
+                {% else %}<path d="M12 7v6m0 4h.01M10 3 2 20h20L14 3h-4Z" stroke-linecap="round" stroke-linejoin="round"/>{% endif %}
+              </svg>
+              {{ report.classification }}
+            </span>
+            <span class="eyebrow">Experiment report</span>
+          </div>
+          <p class="eyebrow">{{ verdict.eyebrow }}</p>
+          <h1 id="finding-title">{{ verdict.title }}</h1>
+          <p class="hero-lede">{{ verdict.lede }}</p>
+          <div class="hero-actions">
+            {% if counts.failed %}
+            <a class="button button-primary" href="#assertions">
+              Inspect {{ counts.failed }} failed {{ 'assertion' if counts.failed == 1 else 'assertions' }}
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            {% elif report.classification == 'error' %}
+            <a class="button button-primary" href="#runs">Inspect pipeline error
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            {% else %}
+            <a class="button button-primary" href="#assertions">Review passed checks
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            {% endif %}
+            <a class="button button-secondary" href="#evidence">Trace the fault
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+          <p class="hero-note">{{ report.scenario }} <span aria-hidden="true">/</span> seed {{ report.seed }}</p>
+        </div>
+
+        <section class="sequence-card" aria-labelledby="flow-title">
+          <div class="sequence-head">
+            <h2 class="eyebrow" id="flow-title">The experiment</h2>
+            <span class="offline-label">Complete snapshot</span>
+          </div>
+          <ol class="sequence">
+            <li class="sequence-step">
+              <span class="sequence-node">01</span>
+              <div><p class="sequence-title">Clean input</p><p class="sequence-meta">Source bytes preserved</p></div>
+              <span class="sequence-result pass">Locked</span>
+            </li>
+            <li class="sequence-step">
+              <span class="sequence-node">02</span>
+              <div><p class="sequence-title">Baseline pipeline</p><p class="sequence-meta">{{ counts.baseline_passed }} / {{ counts.total }} checks passed</p></div>
+              <span class="sequence-result {{ 'pass' if report.baseline.status == 'passed' else 'fail' if report.baseline.status == 'failed' else 'error' }}">{{ report.baseline.status }}</span>
+            </li>
+            <li class="sequence-step fault">
+              <span class="sequence-node">03</span>
+              <div><p class="sequence-title">Deterministic drift</p><p class="sequence-meta">{{ manifest.faults|length if manifest else 0 }} fault{{ '' if manifest and manifest.faults|length == 1 else 's' }} · {{ manifest.events|length if manifest else 0 }} mutations</p></div>
+              <span class="sequence-result">Injected</span>
+            </li>
+            <li class="sequence-step final">
+              <span class="sequence-node">04</span>
+              <div><p class="sequence-title">Corrupted pipeline</p><p class="sequence-meta">{{ counts.corrupted_passed }} / {{ counts.total }} checks passed{% if not report.corrupted %} · not run{% endif %}</p></div>
+              <span class="sequence-result {{ 'pass' if report.corrupted and report.corrupted.status == 'passed' else 'fail' if report.corrupted and report.corrupted.status == 'failed' else 'error' }}">{{ report.corrupted.status if report.corrupted else 'not run' }}</span>
+            </li>
+          </ol>
+          <div class="sequence-foot"><span>Same code. Same assertions.</span><span>Different reality.</span></div>
+        </section>
+      </div>
+    </section>
+
+    <div class="shell metrics" aria-label="Experiment summary">
+      <div class="metric"><p class="metric-label">Business checks</p><p class="metric-value">{{ counts.total }} <small>defined</small></p></div>
+      <div class="metric"><p class="metric-label">Clean baseline</p><p class="metric-value">{{ counts.baseline_passed }}<small> / {{ counts.total }} passed</small></p></div>
+      <div class="metric"><p class="metric-label">After corruption</p><p class="metric-value {{ 'danger' if counts.failed else '' }}">{{ counts.failed }}<small> / {{ counts.total }} failed</small></p></div>
+      <div class="metric"><p class="metric-label">Deterministic seed</p><p class="metric-value">{{ report.seed }}</p></div>
+    </div>
+
+    <section class="section shell" id="assertions" aria-labelledby="assertions-title">
+      <div class="section-heading">
+        <span class="section-index" aria-hidden="true">01</span>
+        <div><h2 id="assertions-title">Where the outcome changed</h2><p>The same business rules, evaluated against clean and corrupted data. Compare values side by side before opening pipeline logs.</p></div>
+      </div>
+      {% if report.classification == 'vulnerable' %}
+      <aside class="action-note danger" aria-label="Recommended next step">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10m0 4h.01M4 20h16" stroke-linecap="round"/></svg>
+        <div><h3>Fix the assumption, not the seed.</h3><p>Start with the failed values below. Then <a href="#evidence">trace the injected mutation</a> to understand which data behavior your pipeline does not handle. Re-run with the same seed to verify the fix.</p></div>
+      </aside>
+      {% elif report.classification == 'survived' %}
+      <aside class="action-note" aria-label="Successful experiment">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><h3>No regression under this experiment.</h3><p>Every assertion held after corruption. This is evidence for these faults and assertions, not a guarantee against untested failure modes.</p></div>
+      </aside>
+      {% elif report.classification == 'error' %}
+      <aside class="action-note warning" role="alert" aria-label="Experiment error">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6m0 4h.01M10 3 2 20h20L14 3h-4Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><h3>{{ 'Repair the clean baseline first.' if report.baseline.status != 'passed' else 'Inconclusive experiment: no effective mutation.' if report.corrupted is none and report.mutation_stats and report.mutation_stats.changed_records == 0 else 'Investigate the experiment error.' }}</h3><p>{{ report.explanation }} Open <a href="#runs">pipeline diagnostics</a> for stderr, command, and output details.</p></div>
+      </aside>
+      {% endif %}
+
+      {% if rows %}
+      <div class="section-toolbar">
+        <div class="filter-group" role="group" aria-label="Filter assertions">
+          <button class="filter-button" type="button" data-filter="all" aria-pressed="false">All <span aria-hidden="true">· {{ rows|length }}</span></button>
+          <button class="filter-button" type="button" data-filter="failed" aria-pressed="{{ 'true' if counts.failed else 'false' }}">Failed <span aria-hidden="true">· {{ counts.failed }}</span></button>
+          <button class="filter-button" type="button" data-filter="passed" aria-pressed="{{ 'false' if counts.failed else 'true' }}">Passed <span aria-hidden="true">· {{ counts.corrupted_passed }}</span></button>
+        </div>
+        <span class="filter-count" id="filter-summary" role="status" aria-live="polite">{{ counts.failed if counts.failed else counts.corrupted_passed }} {{ 'failed' if counts.failed else 'passed' }} checks</span>
+      </div>
+      {% endif %}
+
+      <div class="assertion-list">
+        {% for row in rows %}
+        <article class="assertion-card" data-assertion data-outcome="{{ row.outcome }}" {% if (counts.failed and row.outcome != 'failed') or (not counts.failed and row.outcome != 'passed') %}hidden{% endif %} aria-labelledby="assertion-{{ loop.index }}">
+          <div class="assertion-main">
+            <span class="assertion-number" aria-hidden="true">{{ '%02d'|format(row.number) }}</span>
+            <div>
+              <div class="assertion-title"><h3 id="assertion-{{ loop.index }}">{{ row.clean.name }}</h3></div>
+              <p class="assertion-query"><code>{{ row.clean.pointer }}</code> <span aria-hidden="true">·</span> {{ row.clean.operator }}</p>
+            </div>
+            <span class="outcome-label {{ row.outcome }}">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                {% if row.outcome == 'passed' %}<path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/>
+                {% elif row.outcome == 'failed' %}<path d="m7 7 10 10M17 7 7 17" stroke-linecap="round"/>
+                {% else %}<path d="M5 12h14" stroke-linecap="round"/>{% endif %}
+              </svg>
+              {{ 'Passed after drift' if row.outcome == 'passed' else 'Failed after drift' if row.outcome == 'failed' else 'Comparison not run' }}
+            </span>
+          </div>
+          <div class="comparison">
+            <div class="value-panel"><p class="value-label">Clean actual</p><p class="value">{{ row.clean.actual|value }}</p></div>
+            <div class="comparison-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="value-panel {{ 'changed' if row.outcome == 'failed' else '' }}"><p class="value-label">Corrupted actual</p><p class="value">{{ row.changed.actual|value if row.changed else 'Not evaluated' }}</p></div>
+          </div>
+          <div class="assertion-footer">
+            <span>Expected <strong>{{ row.clean.expected|value }}</strong>{% if row.clean.tolerance is not none %} <span>± {{ row.clean.tolerance }}</span>{% endif %}</span>
+            {% if row.changed and row.changed.actual is number and row.changed.expected is number and row.changed.actual|delta(row.changed.expected) %}
+            <span class="delta">Δ {{ row.changed.actual|delta(row.changed.expected) }}</span>
+            {% endif %}
+            <span>{{ row.changed.detail if row.changed else 'The corrupted run was skipped because the baseline did not pass.' }}</span>
+          </div>
+          {% if row.changed and row.changed.error %}<p class="assertion-error" role="alert">{{ row.changed.error }}</p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% if not rows %}
+      <div class="empty-state">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8m-8 4h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>No assertion results to compare</h3><p>The pipeline stopped before business checks could be evaluated. Review the error summary and pipeline diagnostics to recover a valid experiment.</p>
+      </div>
+      {% else %}
+      <div class="empty-state" id="filter-empty" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7L4 5Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>No checks in this view</h3><p>No assertions match this filter. Choose “All” to return to the complete comparison.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="section shell" id="evidence" aria-labelledby="evidence-title">
+      <div class="section-heading">
+        <span class="section-index" aria-hidden="true">02</span>
+        <div><h2 id="evidence-title">Evidence, not a black box</h2><p>Every injected change is reproducible. Follow the original record indexes and inspect the source and output fingerprints.</p></div>
+      </div>
+      <div class="evidence-grid">
+        <div class="panel">
+          <div class="panel-header"><h3>Mutation ledger</h3><span>{{ manifest.events|length if manifest else 0 }} events</span></div>
+          {% if manifest and manifest.events %}
+          <ol class="mutation-list">
+            {% for event in manifest.events %}
+            <li class="mutation-item">
+              <span class="mutation-step" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+              <div>
+                <div class="mutation-title"><span class="fault-name">{{ event.fault|replace('_', ' ') }}</span><span class="record-index">original row {{ event.original_index + 1 }} <span aria-hidden="true">·</span> index {{ event.original_index }}</span></div>
+                <p class="mutation-detail"><strong>{{ event.outcome|capitalize }}</strong> · {{ event.details|value }}</p>
+              </div>
+            </li>
+            {% endfor %}
+          </ol>
+          {% else %}
+          <div class="empty-state" style="border: 0; border-radius: 0;">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke-linecap="round"/></svg>
+            <h3>No mutations recorded</h3><p>No records were selected by this fault chain. Check selection probabilities, field paths, and whether the input contains records.</p>
+          </div>
+          {% endif %}
+          <details class="disclosure">
+            <summary>Fault chain and scenario options</summary>
+            <div class="disclosure-content"><pre>{{ manifest.faults|value if manifest else 'No manifest is available for this report.' }}</pre></div>
+          </details>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>Experiment identity</h3><span>v{{ report.schema_version }}</span></div>
+          <dl class="fact-list">
+            <div class="fact"><dt>Source integrity</dt><dd class="good">{{ 'Original input unchanged' if manifest and manifest.source_immutable else 'See experiment run status' }}</dd></div>
+            <div class="fact"><dt>Records</dt><dd>{{ manifest.source_record_count if manifest else '—' }} clean <span aria-hidden="true">→</span> {{ manifest.output_record_count if manifest else '—' }} corrupted</dd></div>
+            <div class="fact"><dt>Input SHA-256</dt><dd>{{ report.input_sha256 }}</dd></div>
+            {% if report.corrupted_sha256 %}<div class="fact"><dt>Corrupted SHA-256</dt><dd>{{ report.corrupted_sha256 }}</dd></div>{% endif %}
+            {% if report.mutation_stats %}
+            <div class="fact"><dt>Mutation evidence</dt><dd>{{ report.mutation_stats.changed_records }} changed records · {{ report.mutation_stats.applied }} applied · {{ report.mutation_stats.noop }} no-op · {{ report.mutation_stats.skipped }} skipped · {{ report.mutation_stats.failed }} failed</dd></div>
+            <div class="fact"><dt>Selected records</dt><dd>{{ report.mutation_stats.selected }} attempts across the fault chain</dd></div>
+            {% endif %}
+            <div class="fact"><dt>Pipeline output SHA-256</dt><dd>{{ report.baseline.output_sha256 or 'Not evaluated' }}</dd></div>
+            <div class="fact"><dt>Verified at publication</dt><dd>{{ report.baseline.final_output_sha256 or 'Not verified' }}</dd></div>
+            {% if report.corrupted %}
+            <div class="fact"><dt>Corrupted output SHA-256</dt><dd>{{ report.corrupted.output_sha256 or 'Not evaluated' }}</dd></div>
+            <div class="fact"><dt>Verified at publication</dt><dd>{{ report.corrupted.final_output_sha256 or 'Not verified' }}</dd></div>
+            {% endif %}
+            <div class="fact"><dt>Generated</dt><dd>{{ report.generated_at|date }}</dd></div>
+            <div class="fact"><dt>Scenario</dt><dd>{{ report.scenario }}</dd></div>
+          </dl>
+          <details class="disclosure">
+            <summary>Input and artifact paths</summary>
+            <div class="disclosure-content">
+              <dl class="fact-list" style="padding-inline: 0;">
+                <div class="fact"><dt>Clean input</dt><dd>{{ report.input_path }}</dd></div>
+                {% if report.corrupted_path %}<div class="fact"><dt>Corrupted input</dt><dd>{{ report.corrupted_path }}</dd></div>{% endif %}
+                {% if report.manifest_path %}<div class="fact"><dt>Mutation manifest</dt><dd>{{ report.manifest_path }}</dd></div>{% endif %}
+              </dl>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="runs" aria-labelledby="runs-title">
+      <div class="section-heading">
+        <span class="section-index" aria-hidden="true">03</span>
+        <div><h2 id="runs-title">Pipeline diagnostics</h2><p>Execution details stay out of the way until you need them. Expand a run for its command, logs, output, and timing.</p></div>
+      </div>
+      <div class="run-list">
+        {% for title, run in [('Clean baseline', report.baseline), ('Corrupted run', report.corrupted)] %}
+        {% if run %}
+        <details class="run-details" {% if report.classification == 'error' and run.status == 'error' %}open{% endif %}>
+          <summary>
+            <span class="run-name"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 8 4 4-4 4m6 0h5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ title }}</span>
+            <span class="run-meta">{{ '%.3f'|format(run.duration_seconds) }}s <span aria-hidden="true">·</span> exit {{ run.returncode }}</span>
+            <span class="status-badge {{ 'danger' if run.status == 'failed' else 'warning' if run.status == 'error' else '' }}">{{ run.status }}</span>
+          </summary>
+          <div class="run-body">
+            {% if run.error %}<p class="run-error" role="alert"><strong>{{ run.error }}</strong></p>{% endif %}
+            <div class="log-grid">
+              <div class="log-block"><h4>Command</h4><pre>{{ run.command }}</pre></div>
+              <div class="log-block"><h4>Pipeline JSON output</h4>{% if run.output is not none %}<pre>{{ run.output|value }}</pre>{% else %}<p class="empty-inline">No JSON output was produced.</p>{% endif %}</div>
+              <div class="log-block"><h4>Standard output</h4>{% if run.stdout %}<pre>{{ run.stdout }}</pre>{% else %}<p class="empty-inline">No standard output. The pipeline completed quietly.</p>{% endif %}</div>
+              <div class="log-block"><h4>Standard error</h4>{% if run.stderr %}<pre>{{ run.stderr }}</pre>{% else %}<p class="empty-inline">No errors written to stderr.</p>{% endif %}</div>
+            </div>
+          </div>
+        </details>
+        {% else %}
+        <div class="empty-state">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke-linecap="round"/></svg>
+          <h3>{{ title }} was not run</h3><p>The corrupted comparison is intentionally skipped when the clean baseline fails. Fix the baseline before interpreting fault behavior.</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section shell" id="reproduce" aria-labelledby="reproduce-title">
+      <div class="reproduce-box">
+        <div><span class="eyebrow">04 / Back to the terminal</span><h2 id="reproduce-title">Same seed. Same drift.</h2><p>Run this from the directory where you want the output artifacts. The saved scenario and deterministic seed reproduce the injected records.</p></div>
+        <div>
+          <div class="command-wrap"><pre id="reproduction-command" tabindex="0" aria-label="Reproduction command">driftdungeon run "{{ scenario_path }}" --output-dir driftdungeon-output</pre></div>
+          <button class="button button-primary" type="button" data-copy-target="reproduction-command" aria-label="Copy reproduction command">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="copy-label">Copy command</span>
+          </button>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite" aria-atomic="true">Runs locally. No service or credentials required.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <p>Break assumptions. Keep the evidence.</p>
+      <div class="footer-meta"><span>DriftDungeon v{{ report.tool_version }}</span><span>Self-contained HTML</span><span>No external assets</span></div>
+    </div>
+  </footer>
+  <script>{{ inline_js }}</script>
+</body>
+</html>

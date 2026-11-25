@@ -1,0 +1,28 @@
+name: timezone-revenue
+seed: 20250101
+input:
+  path: input.jsonl
+  format: jsonl
+pipeline:
+  command: "{python} pipeline.py {input} {output}"
+  timeout_seconds: 120
+  cwd: .
+faults:
+  - type: timezone_shift
+    options:
+      fields: [/event_time]
+      source_timezone: Europe/Athens
+      target_timezone: UTC
+      probability: 1.0
+      output_format: iso
+assertions:
+  - name: January 1 revenue
+    pointer: /daily_revenue/2025-01-01
+    operator: eq
+    expected: 15.0
+    tolerance: 0.000001
+  - name: January 2 revenue
+    pointer: /daily_revenue/2025-01-02
+    operator: eq
+    expected: 7.0
+    tolerance: 0.000001
