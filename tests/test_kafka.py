@@ -88,7 +88,8 @@ def test_tombstones_and_limit_are_bounded(monkeypatch) -> None:
 
 
 def test_partition_end_is_not_a_fatal_consume_error(monkeypatch) -> None:
-    from confluent_kafka import KafkaError
+    confluent_kafka = pytest.importorskip("confluent_kafka")
+    KafkaError = confluent_kafka.KafkaError
 
     eof = KafkaError(KafkaError._PARTITION_EOF)
     consumer = FakeConsumer([FakeMessage(None, error=eof), FakeMessage(b'{"id": 1}')])
@@ -99,7 +100,8 @@ def test_partition_end_is_not_a_fatal_consume_error(monkeypatch) -> None:
 
 
 def test_actual_broker_error_is_not_silenced(monkeypatch) -> None:
-    from confluent_kafka import KafkaError
+    confluent_kafka = pytest.importorskip("confluent_kafka")
+    KafkaError = confluent_kafka.KafkaError
 
     error = KafkaError(KafkaError.UNKNOWN_TOPIC_OR_PART)
     consumer = FakeConsumer([FakeMessage(None, error=error)])

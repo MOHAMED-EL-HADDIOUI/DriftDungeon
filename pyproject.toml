@@ -67,7 +67,7 @@ markers = [
 target-version = "py311"
 line-length = 100
 src = ["src", "tests"]
-extend-exclude = [".venv-*", ".audit-downloads", "pytest-of-*"]
+extend-exclude = [".venv-*", ".audit-downloads", "pytest-of-*", ".kiro"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]

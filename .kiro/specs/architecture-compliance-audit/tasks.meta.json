@@ -1,0 +1,373 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Establish audit baseline and re-read every source module": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220212134
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220223437
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796226394678
+      }
+    ],
+    "2.1 Add `test_data_access_does_not_depend_on_presentation_or_business_services`": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220213984
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796226405035
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796229473103
+      }
+    ],
+    "2.3 Add `test_process_integration_does_not_depend_on_presentation`": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220214183
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796226416647
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796229490998
+      }
+    ],
+    "2.5 Add `test_domain_models_have_no_internal_layer_dependencies`": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220214271
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796226432182
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796229507136
+      }
+    ],
+    "2.7 Add `test_kafka_adapter_bounded_imports`": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220214391
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796226440850
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796229519529
+      }
+    ],
+    "2.8 Add `test_all_public_fault_injectors_are_registered`": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220214571
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796226450490
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796229533547
+      }
+    ],
+    "2.10 Add `test_pipeline_spec_shell_default_is_false`": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220214689
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796226459310
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796229550380
+      }
+    ],
+    "3. Checkpoint — run full offline suite after guardrail extensions": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220214791
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796229569717
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796231391695
+      }
+    ],
+    "4.1 Identify all FAIL findings from the import analysis in task 1": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220214875
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796231401934
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796231603717
+      }
+    ],
+    "4.2 Apply narrow refactor for each confirmed P0/P1 violation": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220214955
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796231613224
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796240653495
+      }
+    ],
+    "5. Checkpoint — confirm violation fixes and final test baseline": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220215076
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796240678026
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796240912778
+      }
+    ],
+    "6. Update `docs/architecture/architecture-audit.md` with fresh evidence": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220215152
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796240946624
+      },
+      {
+        "executionId": "66c48650-c43d-4108-8c5f-f7f3d12b13dd",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796241366680
+      }
+    ],
+    "7. Update `docs/architecture/architecture-compliance-matrix.md` with fresh status": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220215229
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796240975706
+      },
+      {
+        "executionId": "66c48650-c43d-4108-8c5f-f7f3d12b13dd",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796241412660
+      },
+      {
+        "executionId": "66c48650-c43d-4108-8c5f-f7f3d12b13dd",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796241639152
+      },
+      {
+        "executionId": "66c48650-c43d-4108-8c5f-f7f3d12b13dd",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796241819781
+      }
+    ],
+    "8. Update `docs/architecture/compliance-report.md` with fresh 20-concept assessment": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220215327
+      },
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796240997432
+      },
+      {
+        "executionId": "66c48650-c43d-4108-8c5f-f7f3d12b13dd",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796241412746
+      },
+      {
+        "executionId": "66c48650-c43d-4108-8c5f-f7f3d12b13dd",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796241618347
+      }
+    ],
+    "9. Final checkpoint — complete verification pass": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796220215398
+      },
+      {
+        "executionId": "66c48650-c43d-4108-8c5f-f7f3d12b13dd",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796241835525
+      },
+      {
+        "executionId": "66c48650-c43d-4108-8c5f-f7f3d12b13dd",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796242939967
+      }
+    ],
+    "2. Extend AST guardrail tests in `tests/test_architecture.py`": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796229550470
+      }
+    ],
+    "4. Apply narrow refactors for any confirmed P0/P1 violations": [
+      {
+        "executionId": "54a34566-0d71-46b7-b85e-77ddaf393f06",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796240653606
+      }
+    ],
+    "2.2 Write property test for data-access layer isolation": [
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796246868715
+      },
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796247628809
+      }
+    ],
+    "2.4 Write property test for process-integration layer isolation": [
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796246882520
+      },
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796247647399
+      }
+    ],
+    "2.6 Write property test for domain model isolation": [
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796246904632
+      },
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796247671841
+      }
+    ],
+    "2.9 Write property test for fault injector completeness": [
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796246922381
+      },
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796247694457
+      }
+    ],
+    "2.11 Write property test for shell default safety": [
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796246938213
+      },
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796247708457
+      }
+    ],
+    "4.3 Write property test confirming refactor non-regression": [
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796246962872
+      },
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796247720630
+      }
+    ],
+    "4.4 Write property test confirming regression tests cover violations": [
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796246991816
+      },
+      {
+        "executionId": "65224a2f-52d6-4e2f-9581-ab4f6697ee4f",
+        "chatSessionId": "sess_c38f09f8-1a5c-4c42-a878-e48a2da73b73",
+        "timestamp": 1796247741285
+      }
+    ]
+  }
+}
