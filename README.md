@@ -1,171 +1,319 @@
-# DriftDungeon
+<div align="center">
 
-DriftDungeon is a deterministic chaos-engineering toolkit for data pipelines. It deliberately corrupts JSON-object records to test assumptions that ordinary pipeline tests miss: duplicates, late arrivals, timezone conversion, schema changes, and null values.
+  <h1>DriftDungeon</h1>
+  <p><strong>Break the assumptions. Measure what survives.</strong></p>
+  <p>A deterministic chaos-engineering toolkit for testing data pipelines against realistic record-level faults.</p>
 
-The MVP vertical slice is:
+  [![CI](https://github.com/MOHAMED-EL-HADDIOUI/DriftDungeon/actions/workflows/ci.yml/badge.svg)](https://github.com/MOHAMED-EL-HADDIOUI/DriftDungeon/actions/workflows/ci.yml)
+  ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+  ![Pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+  ![Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)
 
-```text
-clean JSONL -> baseline pipeline -> deterministic faults -> same pipeline
-             -> same business assertions -> self-contained HTML + JSON report
-```
+  **Seeded faults** · **JSONL pipelines** · **Evidence manifests** · **Offline HTML + JSON reports**
 
-## Architecture
+</div>
 
-```mermaid
-flowchart LR
-  A[Clean JSONL] --> B[Baseline runner]
-  A --> C[Seeded fault chain]
-  C --> D[Corrupted JSONL]
-  C --> E[Mutation manifest]
-  D --> F[Same pipeline]
-  B --> G[JSON Pointer assertions]
-  F --> G
-  G --> H[Classification + HTML/JSON report]
-```
+---
 
-- `models.py` contains strict Pydantic scenario and report models.
-- `faults/` contains exactly five pure, deterministic injectors: `duplicate`, `late_arrival`, `timezone_shift`, `schema_mutation`, and `null_injection`.
-- `corrupt.py` writes corrupted JSONL and an auditable manifest with original indexes and mutation details. Source input bytes are checked before and after.
-- `runner.py` executes a user pipeline and evaluates assertions.
-- `scenario_runner.py` compares clean and corrupted outcomes: `survived`, `vulnerable`, or `error` (a clean baseline is required).
-- `report.py` renders a responsive report with inline CSS/JavaScript, paired assertion comparisons, a mutation ledger, and a portable JSON report. Light/dark themes, keyboard-accessible filters, and print styles are included; no external assets or JavaScript build are required.
-- `kafka_adapter.py` provides optional bounded Kafka/Redpanda consumption with validation separate from broker access.
+## Your pipeline passed the happy path. What happens when the data gets weird?
+
+Production data rarely arrives in the neat shape used by a unit-test fixture. Records get duplicated. Events arrive late. Timezones cross date boundaries. Schemas change. Fields that were always populated suddenly become null.
+
+**DriftDungeon tests those assumptions deliberately.** It runs a clean baseline, applies a deterministic chain of data faults, runs the same pipeline again, and evaluates the same business assertions against both outcomes.
+
+It is a local experiment runner — not a hosted service, a streaming orchestrator, or a production data platform.
+
+## A controlled experiment, not random chaos
+
+    Clean JSONL
+        |
+        +--------------------------+
+        |                          |
+        v                          v
+    Baseline pipeline        Seeded fault chain
+        |                          |
+        v                          v
+    Baseline output          Corrupted JSONL
+        |                    + mutation manifest
+        |                          |
+        |                          v
+        |                    Same pipeline
+        |                          |
+        +------------+-------------+
+                     v
+             Same business assertions
+                     |
+                     v
+          Compare + classify + report
+                     |
+             +-------+-------+
+             |       |       |
+             v       v       v
+          survived vulnerable error
+                     |
+                     v
+             HTML + JSON evidence
+
+The same pipeline command and assertions are used for the clean and corrupted data. A clean baseline must pass before a resilience result can be reported.
+
+## Five deterministic fault injectors
+
+| Fault | What it simulates | Example |
+| --- | --- | --- |
+| **duplicate** | Repeated source records | A source event is delivered more than once. |
+| **late_arrival** | Delayed arrival order | A prior-day event appears after later events. |
+| **timezone_shift** | Timestamp interpretation and conversion errors | Local timestamps cross a UTC day boundary. |
+| **schema_mutation** | Structural changes to JSON objects | A field is renamed, removed, or added. |
+| **null_injection** | Missing values in previously populated fields | A customer ID or amount becomes null. |
+
+Each fault is seeded and configured in the scenario file. The mutation manifest records selection, application, skips, no-ops, failures, changed records, original indexes, and mutation provenance.
+
+**A selected record is not automatically a changed record.** An experiment cannot be classified as survived or vulnerable unless at least one effective mutation occurred. Zero effective changes are classified as an error/inconclusive run.
+
+## See the difference
+
+The included demo focuses on a timezone boundary. It converts Athens timestamps to UTC, then compares daily-revenue assertions against a deliberately naive pipeline that groups by displayed local date.
+
+Run:
+
+    driftdungeon demo --output-dir demo-output
+
+The demo is expected to print:
+
+    Classification: vulnerable
+
+It intentionally exits with code **1** because the corrupted run violates the same assertions that the clean baseline passed. That is a successful demonstration, not a failed installation.
+
+Open demo-output/report.html in a browser. The report is self-contained: CSS and JavaScript are embedded, so it can be inspected offline without external assets.
 
 ## Quickstart
 
-Requires Python 3.11+.
+### Requirements
 
-```bash
-python -m venv .venv
-# Linux/macOS: .venv/bin/activate
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-python -m pip install -e ".[dev]"
-driftdungeon demo --output-dir demo-output
-```
+- Python 3.11 or later.
+- pip.
+- Optional: Docker and Kafka/Redpanda for the bounded broker adapter.
 
-The demo is expected to print `Classification: vulnerable` and exit **1**. That is a successful demonstration: the clean run passes, while the timezone-corrupted run fails the same daily-revenue assertions. Open `demo-output/report.html` in a browser; it has no external assets.
+### Install from source
 
-From a source checkout, the equivalent module command is:
+    git clone https://github.com/MOHAMED-EL-HADDIOUI/DriftDungeon.git
+    cd DriftDungeon
 
-```bash
-python -m driftdungeon demo --output-dir demo-output
-```
+    python -m venv .venv
+    # Linux/macOS:
+    source .venv/bin/activate
+    # Windows PowerShell:
+    # .venv\Scripts\Activate.ps1
 
-The demo uses Athens (`Europe/Athens`) timestamps and converts them to UTC. The naive example pipeline groups by the displayed local date rather than normalizing to UTC first, so a day-boundary event moves into December and changes daily revenue.
+    python -m pip install -e ".[dev]"
 
-## Scenario reference
+### Validate, corrupt, and run
 
-```yaml
-name: revenue-experiment
-seed: 42
-input:
-  path: input.jsonl       # relative to this YAML file
-  format: jsonl
-pipeline:
-  command: "{python} pipeline.py {input} {output}"
-  cwd: .                   # optional, relative to scenario
-  timeout_seconds: 120
-  termination_grace_seconds: 5 # 0 < grace <= 30 seconds
-  shell: false             # safe default; use shell: true only when needed
-faults:
-  - type: duplicate
-    options: {probability: 0.25, copies: 2}
-  - type: late_arrival
-    options: {probability: 0.5, delay_seconds: 300}
-  - type: timezone_shift
-    options:
-      fields: [/event_time]
-      source_timezone: Europe/Athens
-      target_timezone: UTC
-      probability: 1.0
-      output_format: iso   # or preserve
-  - type: schema_mutation
-    options: {operation: rename, path: /amount, new_path: /total, probability: 0.5}
-  - type: null_injection
-    options: {fields: [/customer/id], probability: 0.2}
-assertions:
-  - name: expected revenue
-    pointer: /daily_revenue/2025-01-01
-    operator: eq            # eq, ne, lt, lte, gt, gte, contains, exists
-    expected: 15.0
-    tolerance: 0.000001
-```
+    # Validate the scenario and fault options without running a pipeline
+    driftdungeon validate examples/timezone-demo/scenario.yaml
 
-Commands must include both `{input}` and `{output}` placeholders. The optional `{python}` placeholder expands to the interpreter running DriftDungeon, avoiding a `python` versus `python3` platform assumption. The pipeline writes a UTF-8 JSON document to `{output}` and exits zero. JSON Pointer paths support nested objects, array indexes, and `~0`/`~1` escaping. `tolerance` is an absolute numeric tolerance for `eq`/`ne`.
+    # Generate corrupted JSONL and a separate mutation manifest
+    driftdungeon corrupt examples/timezone-demo/scenario.yaml \
+      --output corrupted.jsonl \
+      --manifest mutation-manifest.json
 
-### Fault options
+    # Run the clean baseline, inject faults, run the same pipeline, and report
+    driftdungeon run examples/timezone-demo/scenario.yaml \
+      --output-dir experiment-output
 
-| Fault | Required options | Optional options | Behavior |
-|---|---|---|---|
-| `duplicate` | none | `probability` 0–1 (default 1), `copies` ≥1 | Inserts deterministic copies immediately after each selected original; preserves originals and records original indexes/counts. |
-| `late_arrival` | none | `probability`, `delay_seconds`, `delay_min_seconds` + `delay_max_seconds`, `arrival_field`, `record_indexes` | Adds logical delay metadata and stably sorts by delay. `event_time` is unchanged. Batch mode simulates arrival ordering, not wall-clock streaming delays; it never sleeps. |
-| `timezone_shift` | `fields`, `source_timezone`, `target_timezone` | `probability`, `output_format`, `require_all_fields` | Parses ISO-8601 values, interprets naive values in the source zone, converts with `zoneinfo`/`tzdata`, and writes ISO timestamps. |
-| `schema_mutation` | `operation`, `path` | `new_path` (rename), `value` (add), `probability` | Adds, removes, or renames nested fields using JSON Pointer. |
-| `null_injection` | `fields` | `probability`, `require_all_fields` | Replaces selected existing fields with JSON null. |
+## Write a scenario
 
-`record_indexes` is an optional zero-based position selector useful for small, explicit late-arrival tests; normal scenarios should generally use the seeded probability selector. Only `late_arrival` supports this option.
+A scenario is a YAML file describing the input, pipeline command, deterministic seed, fault chain, and JSON Pointer assertions.
 
-The mutation manifest records `selected`, `applied`, `skipped`, `noop`, and `failed` record counts, plus distinct `changed_records`. Selected records include no-ops and optional-field skips. At least one actual value, position, or multiplicity change is required for a `survived` or `vulnerable` result. Zero effective changes produce `error` and CLI exit **2**, even when both pipeline runs pass. Genuine `survived` and `vulnerable` results use exit **0** and **1**, respectively.
+    name: revenue-experiment
+    seed: 42
 
-## CLI
+    input:
+      path: input.jsonl
+      format: jsonl
 
-```bash
-driftdungeon validate scenario.yaml
-driftdungeon corrupt scenario.yaml --output corrupted.jsonl --manifest manifest.json
-driftdungeon run scenario.yaml --output-dir experiment-output
-driftdungeon demo --output-dir demo-output
-# Preview one retained run, then explicitly confirm deletion:
-driftdungeon clean <run-id> --output-dir experiment-output
-driftdungeon clean <run-id> --output-dir experiment-output --yes
-# Or select every retained run explicitly (stable reports are preserved):
-driftdungeon clean --all-runs --output-dir experiment-output --yes
-```
+    pipeline:
+      command: "{python} pipeline.py {input} {output}"
+      cwd: .
+      timeout_seconds: 120
+      termination_grace_seconds: 5
+      shell: false
+      inherit_environment: false
 
-Exit codes: **0** = survived/validation/corruption success; **1** = vulnerable (corrupted assertion failure); **2** = configuration, pipeline, serialization, or report error. A clean baseline failure is always an error, never a survived result.
+    faults:
+      - type: duplicate
+        options:
+          probability: 0.25
+          copies: 2
 
-## Kafka / Redpanda
+      - type: late_arrival
+        options:
+          probability: 0.5
+          delay_seconds: 300
 
-Install `driftdungeon[kafka]`. `KafkaOptions` and `client_config()` validate non-empty
-bootstrap/topic values, SASL combinations, TLS paths, and local resource limits without
-connecting; they do not pre-resolve hostnames or verify broker reachability. `read_topic()`
-consumes a bounded JSON-object snapshot with record, byte, poll, and deadline limits. Empty
-polls consume the poll budget and tombstones are skipped. Normal partition-EOF notifications
-are not fatal; actual broker errors still raise. The consumer closes after parse errors and
-normal exhaustion. Broker/client close latency is controlled by `confluent-kafka`.
+      - type: timezone_shift
+        options:
+          fields: [/event_time]
+          source_timezone: Europe/Athens
+          target_timezone: UTC
+          probability: 1.0
+          output_format: iso
 
-The integration test is opt-in and requires a real broker plus existing JSON-object messages:
+      - type: schema_mutation
+        options:
+          operation: rename
+          path: /amount
+          new_path: /total
+          probability: 0.5
 
-```bash
-DRIFTDUNGEON_KAFKA_BOOTSTRAP=localhost:9092 DRIFTDUNGEON_KAFKA_TOPIC=events pytest -m integration
-```
+      - type: null_injection
+        options:
+          fields: [/customer/id]
+          probability: 0.2
 
-No unit test requires Docker, Kafka, internet access, or credentials. A broker was not assumed by the MVP test suite.
+    assertions:
+      - name: expected revenue
+        pointer: /daily_revenue/2025-01-01
+        operator: eq
+        expected: 15.0
+        tolerance: 0.000001
 
-## Limitations and roadmap
+### Pipeline contract
 
-- MVP input is JSONL records; pipeline output is a JSON document.
-- Late arrival is a deterministic batch ordering simulation, not a streaming runtime.
-- Schema operations target object fields; arbitrary JSON Patch and array insertion are not included.
-- Kafka support is a small bounded consumer adapter, not a streaming orchestrator or delivery-guarantee framework.
-- Pipeline commands execute local code supplied by the scenario; review scenarios before running them. `shell: true` is opt-in, not a sandbox boundary. Set `inherit_environment: false` under `pipeline` to reduce accidental environment-secret inheritance.
-- Each experiment is stored under `runs/<run-id>/` in the selected output directory. Source and corrupted bytes are hash-checked after execution. The exact bounded JSON bytes parsed for assertions are SHA-256 hashed and rehashed before scenario completion and report publication; a changed or unreadable evaluated output invalidates the result rather than becoming successful evidence. Expected nonzero pipeline failures without parsed JSON remain ordinary pipeline failures.
-- Treat generated artifacts as sensitive. Commands, paths, stdout/stderr, and pipeline JSON may contain PII or credentials. Mutation-event details avoid raw mutated field values, but autoescaping is not redaction. Review artifacts before sharing. Use `clean <run-id>` to preview deletion and `--yes` to confirm, or `clean --all-runs`; neither removes stable reports, source input, or preserved `.report-journal/` evidence. Filesystem deletion does not erase external backups.
-- The supported artifact budgets are 1 GiB and 1 million JSONL records (including corrupted output), a 256 MiB pipeline JSON document, a 1 MiB scenario, and bounded retained log tails. In-memory fault composition is not large-data streaming.
-- An OS-backed local lease serializes cooperating DriftDungeon publishers to a given output root. Publication stages both files, records their hashes in `.report-journal/<generation>/`, replaces JSON before HTML, and durably records `PREPARED`, `COMMITTED`, or `ROLLED_BACK`. A later publication recovers an interrupted transaction by committing a complete hash-matching new pair or restoring the old pair. Completed and failed recovery retain journal copies of both generations for diagnosis; unrecognized or corrupt evidence blocks recovery rather than being deleted. Directory fsync is used on POSIX and is best-effort on Windows. This is not an ACID filesystem transaction, protection from non-cooperating writers, or a guarantee against all power-loss scenarios.
-- Timeouts use bounded tree cleanup. POSIX sends TERM to the isolated group, waits `termination_grace_seconds`, then KILLs it and filters Linux zombies. Windows uses a kill-on-close job, including for descendants after root exit, and verifies tracked identities. A cleanup failure is reported alongside the original timeout. POSIX descendants that deliberately escape their process group are outside this guarantee.
+- Input is JSONL: one JSON object per line.
+- The pipeline writes a UTF-8 JSON document to the required output path.
+- The command must contain both {input} and {output} placeholders.
+- The optional {python} placeholder resolves to the interpreter running DriftDungeon.
+- Pipeline commands run with shell disabled by default. Set shell true only when the scenario genuinely requires it.
+- Pipeline working directory, timeout, termination grace, and environment inheritance are explicit scenario options.
+- Assertions use JSON Pointer paths, supporting nested objects, array indexes, and escaped pointer segments.
+- Numeric tolerance is absolute and is supported for equality / inequality assertions.
 
-Roadmap (not part of this release): more file formats, richer assertion combinators, additional source/sink adapters, streaming fault scheduling, and experiment history.
+The scenario model is strict: unknown fields, invalid fault options, invalid timezones, and malformed placeholders are rejected before the pipeline runs.
+
+## Outcomes and exit codes
+
+| Classification | Meaning | CLI exit |
+| --- | --- | ---: |
+| **survived** | The clean baseline passed and the effectively corrupted run also passed the assertions. | 0 |
+| **vulnerable** | The clean baseline passed, but the effectively corrupted run failed the assertions. | 1 |
+| **error** | The baseline failed, execution/reporting failed, or the experiment did not produce valid effective-mutation evidence. | 2 |
+
+A failed clean baseline is always an error, never a survived result. This prevents a broken pipeline from being reported as resilient simply because both runs failed.
+
+## Reports and evidence integrity
+
+Each experiment produces:
+
+- **report.html** — responsive, offline-readable report with paired assertion comparisons, mutation ledger, filters, light/dark themes, keyboard-accessible controls, and print styles.
+- **report.json** — portable, typed JSON representation of the run.
+- **Run artifacts** — clean snapshot, corrupted data, pipeline outputs, logs, scenario details, and mutation manifest under a unique run directory.
+
+The implementation adds integrity checks around the experiment and its published evidence:
+
+- Source input bytes are checked before and after corruption.
+- Mutation manifests bind the scenario, seed, and input/output hashes.
+- The exact bounded output bytes evaluated by assertions are hashed and rechecked before result publication.
+- A result with no effective mutation or invalid evidence cannot be published as survived/vulnerable.
+- Report publication uses a local output-root lease, staging, hash-journaled generations, and recovery logic for interrupted writes.
+
+This is designed to make accidental evidence drift visible. It is not an ACID filesystem transaction, a distributed lock, or a guarantee against non-cooperating writers and every power-loss scenario.
+
+## Optional Kafka / Redpanda snapshot adapter
+
+Install the optional dependency:
+
+    python -m pip install -e ".[kafka]"
+
+DriftDungeon can consume a **bounded snapshot** of JSON-object messages from a Kafka/Redpanda topic, then pass the records into the local experiment workflow.
+
+The adapter validates broker settings and bounds record count, message size, poll count, and snapshot deadline. It is not a continuous streaming consumer, an exactly-once processing framework, or a streaming fault scheduler.
+
+An integration test requires a real broker and is opt-in:
+
+    DRIFTDUNGEON_KAFKA_BOOTSTRAP=localhost:9092 \
+    DRIFTDUNGEON_KAFKA_TOPIC=events \
+    pytest -m integration
+
+No unit test requires Docker, Kafka, internet access, or broker credentials.
+
+## CLI reference
+
+    driftdungeon validate scenario.yaml
+    driftdungeon corrupt scenario.yaml --output corrupted.jsonl --manifest manifest.json
+    driftdungeon run scenario.yaml --output-dir experiment-output
+    driftdungeon demo --output-dir demo-output
+
+    # Preview retained runs (does not delete)
+    driftdungeon clean RUN_ID --output-dir experiment-output
+
+    # Explicitly confirm deletion of one run
+    driftdungeon clean RUN_ID --output-dir experiment-output --yes
+
+    # Explicitly select all retained runs
+    driftdungeon clean --all-runs --output-dir experiment-output --yes
+
+The clean command previews by default and requires an explicit confirmation flag before deleting selected run artifacts. Stable report files and source input are preserved.
+
+## Architecture
+
+DriftDungeon is intentionally a **local CLI application**. It has no HTTP controllers, frontend/API boundary, application database, ORM, account system, tenant model, or service deployment.
+
+The codebase separates:
+
+| Responsibility | Modules |
+| --- | --- |
+| Presentation | CLI, report presenter, HTML templates, report publication |
+| Experiment services | Scenario runner, corruption, assertions, JSON Pointer helpers, five injectors |
+| Process integration | Pipeline runner, output integrity, bounded process control |
+| Artifact access | Filesystem, JSONL/JSON/YAML codecs, lifecycle management |
+| External adapter | Optional bounded Kafka/Redpanda snapshot consumer |
+| Domain | Strict Pydantic scenario, mutation, and report models |
+
+The dependency direction is enforced with AST-based architecture tests. See [the architecture audit](docs/architecture/architecture-audit.md), [compliance matrix](docs/architecture/architecture-compliance-matrix.md), and [ADR-001](docs/decisions/0001-local-artifact-isolation.md).
+
+## Safety and operational limits
+
+- **Not a sandbox:** scenario-selected pipeline commands execute local code. Review scenario files and pipeline scripts before running them.
+- **Environment inheritance:** pipeline environment inheritance is configurable. Set inherit_environment false when the pipeline does not need the caller's environment variables.
+- **Shell mode:** shell false is the default. shell true is opt-in and should be used only with trusted scenario content.
+- **Bounded input and artifacts:** supported budgets limit scenario size, JSONL record count, JSON output size, message size, and retained log tails. Fault composition is in-memory, not large-data streaming.
+- **Sensitive output:** commands, file paths, logs, pipeline JSON, and reports may contain PII or secrets. Review artifacts before sharing them. HTML autoescaping is not data redaction.
+- **Kafka is optional:** broker reachability and live integration are not assumed by the unit suite.
+- **Local publication limits:** the report journal helps recover interrupted publication, but it is not a distributed transaction or protection from other programs writing to the same directory.
+
+## Validation
+
+The GitHub Actions workflow is designed to run:
+
+- Python 3.11 and 3.12 quality jobs.
+- Ruff lint and formatting checks.
+- The offline pytest suite.
+- Dependency advisory audit from the hashed CI requirements.
+- Wheel and source-distribution builds.
+- Installed-wheel smoke checks.
+
+The repository includes a detailed local architecture audit and a P0 remediation record with Windows and WSL test evidence. **The latest visible hosted Actions run is not green** (one matrix job failed and the other was cancelled; step-level execution details were not available in the retrieved run metadata). Check the Actions page before treating the current branch as hosted-CI verified.
 
 ## Development
 
-```bash
-ruff check .
-ruff format --check .
-pytest
-```
+    ruff check .
+    ruff format --check .
+    pytest -m "not integration"
+    python -m build
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the fault-injector extension recipe,
-[architecture evidence](docs/architecture/architecture-audit.md),
-[local artifact isolation ADR](docs/decisions/0001-local-artifact-isolation.md), and the
-[P0 remediation record](docs/p0-remediation.md).
-Licensed under Apache-2.0.
+The optional Kafka integration test is excluded from the default offline test run.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the fault-injector extension workflow.
+
+## License
+
+Apache-2.0 — see [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+**DriftDungeon** — make data assumptions visible before production does.
+
+</div>
