@@ -293,7 +293,7 @@ The GitHub Actions workflow is designed to run:
 - Wheel and source-distribution builds.
 - Installed-wheel smoke checks.
 
-The repository includes a detailed local architecture audit and a P0 remediation record with Windows and WSL test evidence. **The latest visible hosted Actions run is not green** (one matrix job failed and the other was cancelled; step-level execution details were not available in the retrieved run metadata). Check the Actions page before treating the current branch as hosted-CI verified.
+The repository includes a detailed local architecture audit and a P0 remediation record with Windows and WSL test evidence. **The latest README-triggered hosted run fails at package installation:** the workflow passes a hash-locked requirements file and an editable local install in the same pip command, which pip rejects because the editable project has no single file to hash. Ruff, tests, dependency audit, and wheel build are skipped after that step. Split the hash-pinned dependency install from the editable project install (and apply the same separation in the wheel smoke step) before treating hosted CI as verified. Check the [Actions page](https://github.com/MOHAMED-EL-HADDIOUI/DriftDungeon/actions) for subsequent runs.
 
 ## Development
 
